@@ -1,0 +1,27 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: auth-service
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:mysql}:${MYSQL_PORT:3306}/auth_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${MYSQL_USER:universidad}
+    password: ${MYSQL_PASSWORD:}
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 1
+
+jwt:
+  secret: ${JWT_SECRET:}
+  expiracion-segundos: ${JWT_EXPIRACION_SEGUNDOS:3600}
+
+springdoc:
+  swagger-ui:
+    path: /api/auth/swagger-ui.html
+  api-docs:
+    path: /api/auth/v3/api-docs
+
+logging:
+  level:
+    root: INFO

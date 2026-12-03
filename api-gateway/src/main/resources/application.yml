@@ -1,0 +1,36 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: auth
+          uri: ${AUTH_SERVICE_URL:http://auth-service:8081}
+          predicates:
+            - Path=/api/auth/**
+        - id: academic
+          uri: ${ACADEMIC_SERVICE_URL:http://academic-service:8082}
+          predicates:
+            - Path=/api/academic/**
+        - id: campus
+          uri: ${CAMPUS_SERVICE_URL:http://campus-service:8083}
+          predicates:
+            - Path=/api/campus/**
+        - id: announcements
+          uri: ${ANNOUNCEMENT_SERVICE_URL:http://announcement-service:8084}
+          predicates:
+            - Path=/api/announcements/**
+        - id: assistant
+          uri: ${ASSISTANT_SERVICE_URL:http://ai-assistant-service:8085}
+          predicates:
+            - Path=/api/assistant/**
+
+jwt:
+  secret: ${JWT_SECRET:}
+
+logging:
+  level:
+    root: INFO

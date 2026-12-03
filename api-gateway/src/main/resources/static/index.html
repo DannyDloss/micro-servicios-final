@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portal Universitario</title>
+  <link rel="icon" href="data:,">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/styles.css?v=20261203">
+</head>
+<body>
+  <div id="login" class="container">
+    <div class="card login-card mx-auto">
+      <div class="login-cabecera text-center">
+        <div class="marca-icono mx-auto mb-3">PU</div>
+        <h1 class="h3 mb-1">Portal Universitario</h1>
+        <p class="mb-0">Acceso con su cuenta institucional</p>
+      </div>
+      <div class="card-body p-4">
+        <form id="form-login">
+          <div class="mb-3">
+            <label for="username" class="form-label">Usuario</label>
+            <input id="username" class="form-control" autocomplete="username" placeholder="Su usuario institucional" required>
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label">Contraseña</label>
+            <input id="password" type="password" class="form-control" autocomplete="current-password" placeholder="Su contraseña" required>
+          </div>
+          <button class="btn btn-primary w-100" type="submit">Ingresar al portal</button>
+        </form>
+        <div id="mensaje-login" class="alert alert-danger mt-3 d-none" role="alert"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app" class="d-none">
+    <nav class="navbar navbar-expand">
+      <div class="container-fluid">
+        <span class="navbar-brand d-flex align-items-center gap-2">
+          <span class="marca-icono pequeno">PU</span>
+          <span>Portal Universitario</span>
+        </span>
+        <div class="d-flex align-items-center gap-2">
+          <span id="usuario" class="text-white-50 small d-none d-sm-inline"></span>
+          <span id="rol-usuario" class="badge bg-info text-dark"></span>
+          <button id="btn-logout" class="btn btn-outline-light btn-sm">Salir</button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container-fluid py-4">
+      <header class="cabecera-principal d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+          <p class="seccion-titulo mb-1">Espacio académico</p>
+          <h1 class="h3 mb-1">Bienvenido, <span id="saludo-usuario"></span></h1>
+          <p class="text-muted mb-0">Consulte sus notas, anuncios y el mapa de recintos.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span id="ultima-actualizacion" class="text-muted small"></span>
+          <button id="btn-recargar-todo" class="btn btn-primary btn-sm shadow-sm">
+            Actualizar todo
+          </button>
+        </div>
+      </header>
+
+      <div id="mensaje" class="alert d-none mb-3" role="alert" aria-live="polite"></div>
+
+      <section class="row g-3">
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span>Mis notas</span>
+              <button id="btn-recargar-notas" class="btn btn-sm btn-outline-primary">Actualizar</button>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                  <thead><tr><th>Materia</th><th>Nota</th><th>Fecha</th></tr></thead>
+                  <tbody id="tabla-notas"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span>Anuncios vigentes</span>
+              <button id="btn-recargar-anuncios" class="btn btn-sm btn-outline-primary">Actualizar</button>
+            </div>
+            <div class="card-body" id="lista-anuncios"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card mt-3">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span>Mapa de recintos y aulas</span>
+          <button id="btn-ubicarme" class="btn btn-sm btn-outline-primary">Ubicar recinto más cercano</button>
+        </div>
+        <div class="card-body">
+          <div id="recinto-cercano" class="small text-muted mb-2"></div>
+          <div id="mapa"></div>
+        </div>
+      </section>
+
+      <section id="panel-admin" class="d-none mt-4">
+        <div class="d-flex justify-content-between align-items-end mb-3">
+          <div>
+            <p class="seccion-titulo mb-1">Administración</p>
+            <h2 class="h4 mb-0">Panel administrativo</h2>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <ul class="nav nav-tabs" role="tablist">
+              <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-anuncios" type="button">Anuncios</button></li>
+              <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-estudiantes" type="button">Estudiantes</button></li>
+              <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-inscripciones" type="button">Inscripciones</button></li>
+              <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-aulas" type="button">Aulas</button></li>
+              <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-conocimiento" type="button">Base de conocimiento</button></li>
+            </ul>
+            <div class="tab-content pt-3">
+              <div class="tab-pane fade show active" id="tab-anuncios">
+                <form id="form-anuncio" class="row g-2 mb-3">
+                  <input type="hidden" id="anuncio-id">
+                  <input type="hidden" id="anuncio-recinto-original">
+                  <input type="hidden" id="anuncio-fecha-original">
+                  <div class="col-md-3">
+                    <label class="visually-hidden" for="anuncio-titulo">Título</label>
+                    <input id="anuncio-titulo" class="form-control" placeholder="Título" required>
+                  </div>
+                  <div class="col-md-5">
+                    <label class="visually-hidden" for="anuncio-contenido">Contenido</label>
+                    <input id="anuncio-contenido" class="form-control" placeholder="Contenido" required>
+                  </div>
+                  <div class="col-md-2 d-flex align-items-center">
+                    <div class="form-check">
+                      <input id="anuncio-vigente" class="form-check-input" type="checkbox" checked>
+                      <label class="form-check-label" for="anuncio-vigente">Vigente</label>
+                    </div>
+                  </div>
+                  <div class="col-md-2 d-grid">
+                    <button id="btn-guardar-anuncio" class="btn btn-primary" type="submit">Guardar</button>
+                  </div>
+                </form>
+                <div id="estado-anuncio" class="alert alert-info small py-1 px-2 d-none" role="status"></div>
+                <div id="lista-anuncios-admin"></div>
+              </div>
+              <div class="tab-pane fade" id="tab-estudiantes">
+                <form id="form-estudiante" class="row g-2 mb-3">
+                  <div class="col-md-2">
+                    <label class="visually-hidden" for="estudiante-matricula">Matrícula</label>
+                    <input id="estudiante-matricula" class="form-control" placeholder="Matrícula" required>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="visually-hidden" for="estudiante-nombre">Nombre</label>
+                    <input id="estudiante-nombre" class="form-control" placeholder="Nombre" required>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="visually-hidden" for="estudiante-apellido">Apellido</label>
+                    <input id="estudiante-apellido" class="form-control" placeholder="Apellido" required>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="visually-hidden" for="estudiante-correo">Correo</label>
+                    <input id="estudiante-correo" type="email" class="form-control" placeholder="Correo" required>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="visually-hidden" for="estudiante-usuario">Usuario</label>
+                    <input id="estudiante-usuario" class="form-control" placeholder="Usuario de acceso" autocomplete="off" required>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="visually-hidden" for="estudiante-password">Contraseña</label>
+                    <input id="estudiante-password" type="password" class="form-control" placeholder="Contraseña" autocomplete="new-password" minlength="6" required>
+                  </div>
+                  <div class="col-md-3 d-grid">
+                    <button id="btn-guardar-estudiante" class="btn btn-primary" type="submit">Crear perfil</button>
+                  </div>
+                </form>
+                <p class="text-muted small">El perfil crea la ficha académica y el acceso al portal con rol ESTUDIANTE.</p>
+                <div id="estado-estudiante" class="alert alert-info small py-1 px-2 d-none" role="status"></div>
+                <div id="lista-estudiantes-admin"></div>
+              </div>
+              <div class="tab-pane fade" id="tab-inscripciones">
+                <p class="text-muted small">Retirar una materia cambia su estado a RETIRADA y conserva el historial académico.</p>
+                <div id="estado-inscripcion" class="alert alert-info small py-1 px-2 d-none" role="status"></div>
+                <div id="lista-inscripciones-admin"></div>
+              </div>
+              <div class="tab-pane fade" id="tab-aulas">
+                <form id="form-aula" class="row g-2 mb-3">
+                  <input type="hidden" id="aula-id">
+                  <input type="hidden" id="aula-activa-original">
+                  <div class="col-md-2">
+                    <label class="visually-hidden" for="aula-recinto">Recinto</label>
+                    <input id="aula-recinto" type="number" class="form-control" placeholder="Recinto ID" required>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="visually-hidden" for="aula-codigo">Código</label>
+                    <input id="aula-codigo" class="form-control" placeholder="Código" required>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="visually-hidden" for="aula-edificio">Edificio</label>
+                    <input id="aula-edificio" class="form-control" placeholder="Edificio" required>
+                  </div>
+                  <div class="col-md-1">
+                    <label class="visually-hidden" for="aula-piso">Piso</label>
+                    <input id="aula-piso" type="number" class="form-control" placeholder="Piso" required>
+                  </div>
+                  <div class="col-md-1">
+                    <label class="visually-hidden" for="aula-capacidad">Capacidad</label>
+                    <input id="aula-capacidad" type="number" class="form-control" placeholder="Cap." required>
+                  </div>
+                  <div class="col-md-1">
+                    <label class="visually-hidden" for="aula-lat">Latitud</label>
+                    <input id="aula-lat" type="number" step="any" class="form-control" placeholder="Lat" required>
+                  </div>
+                  <div class="col-md-1">
+                    <label class="visually-hidden" for="aula-lng">Longitud</label>
+                    <input id="aula-lng" type="number" step="any" class="form-control" placeholder="Lng" required>
+                  </div>
+                  <div class="col-md-2 d-grid">
+                    <button id="btn-guardar-aula" class="btn btn-primary" type="submit">Guardar</button>
+                  </div>
+                </form>
+                <div id="estado-aula" class="alert alert-info small py-1 px-2 d-none" role="status"></div>
+                <div id="lista-aulas-admin"></div>
+              </div>
+              <div class="tab-pane fade" id="tab-conocimiento">
+                <form id="form-conocimiento" class="row g-2 mb-3">
+                  <input type="hidden" id="conocimiento-id">
+                  <input type="hidden" id="conocimiento-activa-original">
+                  <div class="col-md-2">
+                    <label class="visually-hidden" for="conocimiento-categoria">Categoría</label>
+                    <input id="conocimiento-categoria" class="form-control" placeholder="Categoría" required>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="visually-hidden" for="conocimiento-pregunta">Pregunta</label>
+                    <input id="conocimiento-pregunta" class="form-control" placeholder="Pregunta" required>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="visually-hidden" for="conocimiento-respuesta">Respuesta</label>
+                    <input id="conocimiento-respuesta" class="form-control" placeholder="Respuesta" required>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="visually-hidden" for="conocimiento-palabras">Palabras clave</label>
+                    <input id="conocimiento-palabras" class="form-control" placeholder="Palabras clave" required>
+                  </div>
+                  <div class="col-md-2 d-grid">
+                    <button id="btn-guardar-conocimiento" class="btn btn-primary" type="submit">Guardar</button>
+                  </div>
+                </form>
+                <div id="estado-conocimiento" class="alert alert-info small py-1 px-2 d-none" role="status"></div>
+                <div id="lista-conocimiento-admin"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="chat">
+      <button id="btn-chat" class="btn btn-primary rounded-circle shadow" aria-label="Abrir asistente">?</button>
+      <div id="chat-panel" class="card shadow d-none">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span>Asistente institucional</span>
+          <button id="btn-cerrar-chat" class="btn-close btn-close-white" aria-label="Cerrar asistente"></button>
+        </div>
+        <div id="chat-mensajes" class="card-body chat-mensajes" aria-live="polite">
+          <div class="small text-muted">Hola, ¿en qué puedo ayudarte?</div>
+        </div>
+        <form id="form-chat" class="p-2 d-flex gap-1">
+          <label class="visually-hidden" for="chat-input">Escriba su pregunta</label>
+          <input id="chat-input" class="form-control" placeholder="Escriba su pregunta..." required>
+          <button class="btn btn-primary" type="submit">Enviar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/app.js?v=20261203"></script>
+</body>
+</html>

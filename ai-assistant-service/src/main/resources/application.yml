@@ -1,0 +1,38 @@
+server:
+  port: ${SERVER_PORT:8085}
+
+spring:
+  application:
+    name: ai-assistant-service
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:mysql}:${MYSQL_PORT:3306}/assistant_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${MYSQL_USER:universidad}
+    password: ${MYSQL_PASSWORD:}
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 1
+
+jwt:
+  secret: ${JWT_SECRET:}
+
+llm:
+  base-url: ${LLM_BASE_URL:https://api.openai.com/v1}
+  model: ${LLM_MODEL:gpt-4o-mini}
+  api-key: ${LLM_API_KEY:}
+  timeout-segundos: ${LLM_TIMEOUT_SEGUNDOS:10}
+  max-tokens: ${LLM_MAX_TOKENS:300}
+
+servicios:
+  academic: ${ACADEMIC_SERVICE_URL:http://academic-service:8082}
+  announcement: ${ANNOUNCEMENT_SERVICE_URL:http://announcement-service:8084}
+  campus: ${CAMPUS_SERVICE_URL:http://campus-service:8083}
+
+springdoc:
+  swagger-ui:
+    path: /api/assistant/swagger-ui.html
+  api-docs:
+    path: /api/assistant/v3/api-docs
+
+logging:
+  level:
+    root: INFO
